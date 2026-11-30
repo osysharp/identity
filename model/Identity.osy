@@ -55,7 +55,9 @@ public entity Principal {
   //   tighten (SECURITY-INVARIANT(a-package-floor-covers-its-subtypes)). One rule per kind of caller: `when` is who,
   //   `where` is which rows, and the floor is derived exactly per kind of caller.
   security {
-    // Everyone signed in sees who else is here — a team's directory, which is what a business app needs to assign work.
+    // Everyone signed in sees who else is here — a team's directory, which is what a business app needs to assign work:
+    // a name and an address. When somebody last signed in, proved their address or used their keys is not the
+    // directory's (the `deny read` at the end of this block).
     // An app whose people must not see each other narrows it — here or on the type its accounts ARE; a deny an app
     // states on a base binds every type derived from it (SECURITY-INVARIANT(a-base-types-deny-covers-its-subtypes)):
     //   `partial entity Principal { security { deny read when !IsLead where Id != user.Id; } }`
@@ -95,6 +97,15 @@ public entity Principal {
     // made — the platform reads it beside the hash, as the sign-in flow (OP-IdP1d-7).
     deny read ApiKeyMintedWith when !IsAuthenticator;
     deny read ApiKey2MintedWith when !IsAuthenticator;
+    // SECURITY-INVARIANT(identity-account-activity-is-not-the-directorys): the directory above is a name and an address. When
+    // an account last signed in, whether it proved its address and when its keys were last used are read by the account
+    // itself, the sign-in flow, a kit's run that keeps its keys or switches it off, whoever looks after the app's people
+    // (`ManagesPeople`, the user manager's own question), and whoever the app names for that one account
+    // (`ReadsAccountActivityOf`) — every other caller reads null (PLATFORM-937). The `when` is the kind of caller, the
+    // `where` the row. Guarded by tests/identity.test.osy (`a_colleague_reads_no_account_activity_but_the_directory`).
+    deny read EmailVerifiedAt, LastLoginAt, ApiKeyUsedAt, ApiKey2UsedAt
+      when !IsAuthenticator && !KeepsApiKeys && !DeactivatesAccounts && !ManagesPeople
+      where Id != user.Id && !ReadsAccountActivityOf(Id);
   }
 }
 
@@ -148,6 +159,19 @@ public entity RoleGrant {
 /// Who puts an API key's hash on an account and takes it off besides the sign-in flow: nobody, until the app says so —
 /// or a kit that uses this one, for its own actor alone. It reads and writes the key slots and no other column.
 [Extensible] virtual policy KeepsApiKeys => false;
+
+/// Who looks after the app's people — reads when every account last signed in, whether it proved its address and when
+/// its keys were last used: nobody, until the app says so. `Osysharp.UserManagement` asks the app the same question, so
+/// an app that defines it once (`policy ManagesPeople => IsAdmin;`) answers both.
+virtual policy ManagesPeople => false;
+
+/// Who reads ONE account's activity (when it last signed in, whether it proved its address, when its keys were last
+/// used) besides the account itself and the callers above: nobody, until the app says so for the accounts it means —
+/// the person who answers for a program's account, a lead for their own team's:
+///   `policy ReadsAccountActivityOf(Guid account) => Integration.Any(i => i.Id == account && i.Owner == user);`
+/// It opens those four columns of that account, and nothing else of it. It is asked per account, so its answer is a
+/// condition on `account` (and `user`); `=> true` shows everybody's activity to everybody who may read the account.
+virtual policy ReadsAccountActivityOf(Guid account) => false;
 
 /// Who gives the app's roles besides the sign-in flow and the app's own grant: nobody, until the app says so — or a kit
 /// that uses this one, for its own actor alone (`policy GrantsRoles += user == Actor.Of<InvitationRun>();`). It reads and

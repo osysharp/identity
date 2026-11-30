@@ -34,6 +34,18 @@ The kit's rules hold on every type derived from `Principal`, whatever that type 
 
 - an account edits its own display name, but its address, whether that address is proven, whether it may sign in,
   where it comes from and when it last signed in are written only by the sign-in flow;
+- everybody signed in reads every account's name and address (a team's directory), but when an account last signed
+  in, whether it proved its address and when its API keys were last used (`LastLoginAt`, `EmailVerifiedAt`,
+  `ApiKeyUsedAt`, `ApiKey2UsedAt`) read as null except to the account itself, the sign-in flow, a kit's run that keeps
+  its keys or switches it off, whoever looks after the app's people (`ManagesPeople`, the user manager's question), and
+  whoever the app names for that account:
+
+  ```osy
+  // The person who answers for an integration sees when its keys were last used.
+  policy ReadsAccountActivityOf(Guid account) => Integration.Any(i => i.Id == account && i.Owner == user);
+  // Or, to show "last signed in" to everybody, as before 0.12.0:
+  // policy ReadsAccountActivityOf(Guid account) => true;
+  ```
 - each person reads their own role grants and nobody else's (the sign-in flow reads them too, to decide what a sign-in
   asks for); only the sign-in flow grants one unless the app says otherwise;
 - `user` in every rule is the base `Principal`, and `user is Member` tells the kinds apart.

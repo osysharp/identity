@@ -12,12 +12,23 @@ void Club() {
   var sam = new Member { Email = "sam@club.test", Number = "1002", PinHash = Security.HashPassword("8765"), DisplayName = "Sam" };
   new RoleGrant { Member = sam, Role = ClubRole.Member };
   new RoleGrant { Member = sam, Role = ClubRole.Steward };
+  // The secretary keeps the roll (`ManagesPeople`); Jo sponsored Sam (`ReadsAccountActivityOf`). Sam has been here.
+  var kim = new Member { Email = "kim@club.test", Number = "1004", PinHash = Security.HashPassword("1357"), DisplayName = "Kim" };
+  new RoleGrant { Member = kim, Role = ClubRole.Secretary };
+  var jo = new Member { Email = "jo@club.test", Number = "1005", PinHash = Security.HashPassword("2468"), DisplayName = "Jo" };
+  sam.Sponsor = jo;
+  sam.LastLoginAt = DateTime.UtcNow;
+  sam.EmailVerifiedAt = DateTime.UtcNow;
+  sam.ApiKeyUsedAt = DateTime.UtcNow;
+  sam.ApiKey2UsedAt = DateTime.UtcNow;
 }
 
 principal Ada => Member.Single(m => m.Number == "1001");
 principal Sam => Member.Single(m => m.Number == "1002");
 // Made by a test, not the fixture: the member who joins.
 principal Lin => Member.Single(m => m.Number == "1003");
+principal Kim => Member.Single(m => m.Number == "1004");
+principal Jo => Member.Single(m => m.Number == "1005");
 
 [Test(Club)]
 void a_member_signs_in_with_the_apps_own_method() {
@@ -74,6 +85,48 @@ void members_see_each_other_but_never_a_pin() {
     Assert.Null(sam.PinHash);
     Assert.Null(Member.Single(m => m.Number == "1001").PinHash);
   }
+}
+
+/// The directory is a name and an address: a colleague reads who Sam is, and not when Sam last signed in, whether Sam
+/// proved the address, or when Sam's keys were last used (PLATFORM-937).
+[Test(Club)]
+void a_colleague_reads_no_account_activity_but_the_directory() {
+  runas (Ada) {
+    var sam = Member.Single(m => m.Number == "1002");
+    Assert.Equal("Sam", sam.DisplayName);
+    Assert.Equal("sam@club.test", sam.Email);
+    Assert.Null(sam.LastLoginAt);
+    Assert.Null(sam.EmailVerifiedAt);
+    Assert.Null(sam.ApiKeyUsedAt);
+    Assert.Null(sam.ApiKey2UsedAt);
+    // …and a filter over the column sees what the read sees.
+    Assert.Equal(0, Member.Count(m => m.Number == "1002" && m.LastLoginAt != null));
+  }
+}
+
+/// Sam reads Sam's own; the secretary, who keeps the roll (`ManagesPeople`), reads everybody's; Jo, who sponsored Sam,
+/// reads Sam's (`ReadsAccountActivityOf`) — and not Ada's.
+[Test(Club)]
+void the_person_the_roll_keeper_and_a_named_reader_read_the_activity() {
+  runas (Sam) {
+    var me = Member.Single(m => m.Number == "1002");
+    Assert.NotNull(me.LastLoginAt);
+    Assert.NotNull(me.EmailVerifiedAt);
+    Assert.NotNull(me.ApiKeyUsedAt);
+  }
+  runas (Kim) {
+    var sam = Member.Single(m => m.Number == "1002");
+    Assert.NotNull(sam.LastLoginAt);
+    Assert.NotNull(sam.EmailVerifiedAt);
+    Assert.NotNull(sam.ApiKeyUsedAt);
+    Assert.NotNull(sam.ApiKey2UsedAt);
+  }
+  runas (Jo) {
+    Assert.NotNull(Member.Single(m => m.Number == "1002").LastLoginAt);
+    Assert.NotNull(Member.Single(m => m.Number == "1002").ApiKeyUsedAt);
+  }
+  runas (AuthBootstrap) { Member.Single(m => m.Number == "1001").LastLoginAt = DateTime.UtcNow; }
+  runas (Jo) { Assert.Null(Member.Single(m => m.Number == "1001").LastLoginAt); }
 }
 
 /// How a key was minted (provider, hosted domain) is the platform's record: nobody signed in reads it — not another member, and

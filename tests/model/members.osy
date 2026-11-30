@@ -5,14 +5,23 @@ using Osysharp.Identity;
 // A club that signs its members in with a membership number and a PIN — nothing Osysharp.UserAccounts offers — and still
 // gets the contract's directory, roles and floor.
 
-[Role] enum ClubRole { Authenticator, Member, Steward }
+[Role] enum ClubRole { Authenticator, Member, Steward, Secretary }
 
 policy IsSteward => RoleGrant.Any(g => g.Member == user && g.Role == ClubRole.Steward);
+
+/// The club's secretary keeps the membership roll — Osysharp.Identity's `ManagesPeople`: they read when each member last
+/// signed in and whether their address is proven.
+policy ManagesPeople => RoleGrant.Any(g => g.Member == user && g.Role == ClubRole.Secretary);
+
+/// A member who sponsored another reads that one member's activity, and nobody else's.
+policy ReadsAccountActivityOf(Guid account) => Member.Any(m => m.Id == account && m.Sponsor == user);
 
 /// The app's own kind of account.
 entity Member : Principal {
   [Required, Unique, MaxLength(20)] string Number;
   [MaxLength(200)] string PinHash;
+  /// The member who brought them in, if any.
+  Principal? Sponsor;
   security {
     // Its own grants, inside the contract's floor: the sign-in flow reads and makes members; members see each other.
     allow read when IsAuthenticated || IsAuthenticator;
