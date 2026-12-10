@@ -1,0 +1,637 @@
+# restructure.plan — Osysharp.Identity
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 27 declarations: 10 given a home (1 as instance members, 0 beside their type), 0 tied, 0 with no home, 17 stay.
+# names: 0 renamed, 2 need a name, 8 keep theirs.
+
+## dependents — 204 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
+../../Apps/docket                             app
+../../Apps/fashion-store/vall                 app
+../../Apps/grounds-and-grapes                 app
+../../Apps/harbour                            app
+../../Apps/rust-and-chrome                    app
+../../Apps/spendflow                          app
+../../Apps/thrift-store/second-round          app
+../../Docs/OsySharp/design/admin-ui/sketches  app
+../../admin                                   app
+../../demo/agents-desk                        app
+../../demo/auth-demo                          app
+../../demo/chat-room                          app
+../../demo/concurrency                        app
+../../demo/ember                              app
+../../demo/policy-probe-agents                app
+../../demo/policy-sign-in                     app
+../../demo/release-canary                     app
+../../demo/settings-area                      app
+../../demo/wf-signup-invite                   app
+../agents                                     package
+../agents-human-requests                      package
+../agents-human-requests/tests                app
+../agents-inspector                           package
+../agents-inspector/tests                     app
+../agents-management                          package
+../agents-management/tests                    app
+../agents-processes                           package
+../agents-processes/tests                     app
+../agents-teaching                            package
+../agents-teaching/tests                      app
+../agents-testing/tests                       app
+../agents/tests                               app
+../artifacts/tests                            app
+../assignments                                package
+../assignments-agents                         package
+../assignments-agents/tests                   app
+../assignments-allocations                    package
+../assignments-allocations/tests              app
+../assignments-work-queues                    package
+../assignments-work-queues/tests              app
+../assignments/tests                          app
+../audit-log/tests                            app
+../automations                                package
+../automations/tests                          app
+../bookkeeping/tests                          app
+../class-bookings                             package
+../class-bookings/tests                       app
+../conversations                              package
+../conversations-machine-translation/tests    app
+../conversations-mail                         package
+../conversations-mail/tests                   app
+../conversations-sms                          package
+../conversations-sms/tests                    app
+../conversations/tests                        app
+../custom-fields/tests                        app
+../discounts/tests                            app
+../guardianship                               package
+../guardianship/tests                         app
+../human-requests                             package
+../human-requests-processes                   package
+../human-requests-processes/tests             app
+../human-requests/tests                       app
+../incident-reports                           package
+../incident-reports-guardianship              package
+../incident-reports-guardianship/tests        app
+../incident-reports/tests                     app
+../invitations                                package
+../invitations/tests                          app
+../knowledge-base                             package
+../knowledge-base/tests                       app
+../look-atelier/tests                         app
+../look-boutique/tests                        app
+../look-drop/tests                            app
+../look-fitting/tests                         app
+../look-index/tests                           app
+../look-kiosk/tests                           app
+../look-loud/tests                            app
+../look-rail/tests                            app
+../look-studio/tests                          app
+../look-swap/tests                            app
+../mail                                       package
+../mail-gmail/tests                           app
+../mail-imap/tests                            app
+../mail-microsoft365/tests                    app
+../mail-receiving/tests                       app
+../mail-resend/tests                          app
+../mail/tests                                 app
+../memberships                                package
+../memberships/tests                          app
+../notifications                              package
+../notifications/tests                        app
+../offer-sales                                package
+../offer-sales-memberships                    package
+../offer-sales-memberships/tests              app
+../offer-sales-prepaid-credits                package
+../offer-sales-prepaid-credits/tests          app
+../offer-sales/tests                          app
+../organizations                              package
+../organizations-service-plans                package
+../organizations-service-plans/tests          app
+../organizations/tests                        app
+../prepaid-credits                            package
+../prepaid-credits/tests                      app
+../presence                                   package
+../presence/tests                             app
+../privacy                                    package
+../privacy-agents                             package
+../privacy-agents-human-requests              package
+../privacy-agents-human-requests/tests        app
+../privacy-agents/tests                       app
+../privacy-assignments                        package
+../privacy-assignments/tests                  app
+../privacy-class-bookings                     package
+../privacy-class-bookings/tests               app
+../privacy-conversations                      package
+../privacy-conversations/tests                app
+../privacy-guardianship                       package
+../privacy-guardianship/tests                 app
+../privacy-human-requests                     package
+../privacy-human-requests/tests               app
+../privacy-incident-reports                   package
+../privacy-incident-reports/tests             app
+../privacy-knowledge-base                     package
+../privacy-knowledge-base/tests               app
+../privacy-llm                                package
+../privacy-llm/tests                          app
+../privacy-mail-receiving                     package
+../privacy-mail-receiving/tests               app
+../privacy-memberships                        package
+../privacy-memberships/tests                  app
+../privacy-notifications                      package
+../privacy-notifications/tests                app
+../privacy-offer-sales                        package
+../privacy-offer-sales/tests                  app
+../privacy-prepaid-credits                    package
+../privacy-prepaid-credits/tests              app
+../privacy-qualifications                     package
+../privacy-qualifications/tests               app
+../privacy-satisfaction-surveys               package
+../privacy-satisfaction-surveys/tests         app
+../privacy-shift-scheduling                   package
+../privacy-shift-scheduling/tests             app
+../privacy-sms                                package
+../privacy-sms/tests                          app
+../privacy-user-accounts                      package
+../privacy-user-accounts/tests                app
+../privacy-work-repositories                  package
+../privacy-work-repositories/tests            app
+../privacy/tests                              app
+../problem-reports                            package
+../problem-reports-sending                    package
+../problem-reports-sending/tests              app
+../problem-reports/tests                      app
+../processes                                  package
+../processes/tests                            app
+../qualifications                             package
+../qualifications/tests                       app
+../record-timeline                            package
+../record-timeline/tests                      app
+../reply-composer                             package
+../reply-composer/tests                       app
+../reports                                    package
+../reports/tests                              app
+../reviews                                    package
+../reviews/tests                              app
+../satisfaction-surveys                       package
+../satisfaction-surveys/tests                 app
+../shift-scheduling                           package
+../shift-scheduling-qualifications            package
+../shift-scheduling-qualifications/tests      app
+../shift-scheduling/tests                     app
+../shop                                       package
+../shop-age-check-bankid/tests                app
+../shop-agents                                package
+../shop-agents/tests                          app
+../shop-exchange-rates/tests                  app
+../shop-vat-numbers/tests                     app
+../shop/tests                                 app
+../sms                                        package
+../sms-forty-six-elks/tests                   app
+../sms/tests                                  app
+../subscriptions/tests                        app
+../time-zone/tests                            app
+../user-accounts                              package
+../user-accounts/tests                        app
+../user-management                            package
+../user-management/tests                      app
+../webhooks                                   package
+../webhooks/tests                             app
+../work-queues                                package
+../work-queues-notifications                  package
+../work-queues-notifications/tests            app
+../work-queues-reports                        package
+../work-queues-reports/tests                  app
+../work-queues/tests                          app
+../work-repositories                          package
+../work-repositories-agents                   package
+../work-repositories-agents/tests             app
+../work-repositories/tests                    app
+../../starters/agents                         app
+../../starters/booking                        app
+../../starters/members                        app
+../../starters/shop                           app
+../../starters/site                           app
+
+## docs — 79 pages read, 329 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/agent/agents.md
+../../Docs/reference/agent/ask.md
+../../Docs/reference/agent/assignment-allocations.md
+../../Docs/reference/agent/assignment-requests.md
+../../Docs/reference/agent/assignments.md
+../../Docs/reference/agent/autonomy.md
+../../Docs/reference/agent/budgets.md
+../../Docs/reference/agent/delegation.md
+../../Docs/reference/agent/guards.md
+../../Docs/reference/agent/guide-approvals.md
+../../Docs/reference/agent/guide-assistant.md
+../../Docs/reference/agent/guide-decisions.md
+../../Docs/reference/agent/guide-process.md
+../../Docs/reference/agent/guide-team.md
+../../Docs/reference/agent/guide-work-end-to-end.md
+../../Docs/reference/agent/help.md
+../../Docs/reference/agent/human-requests.md
+../../Docs/reference/agent/inspector.md
+../../Docs/reference/agent/management.md
+../../Docs/reference/agent/people.md
+../../Docs/reference/agent/privacy.md
+../../Docs/reference/agent/processes.md
+../../Docs/reference/agent/requests.md
+../../Docs/reference/agent/roles.md
+../../Docs/reference/agent/skills.md
+../../Docs/reference/agent/task-log.md
+../../Docs/reference/agent/teaching-screens.md
+../../Docs/reference/agent/teaching.md
+../../Docs/reference/agent/testing.md
+../../Docs/reference/agent/work-repositories.md
+../../Docs/reference/entity/extension-members.md
+../../Docs/reference/http/problem-reports-kit.md
+../../Docs/reference/realtime/collaboration-kit.md
+../../Docs/reference/scheduling/class-bookings-kit.md
+../../Docs/reference/security/accounts-kit.md
+../../Docs/reference/security/declared-personal-data.md
+../../Docs/reference/security/except-via.md
+../../Docs/reference/security/guardianship-kit.md
+../../Docs/reference/security/identity-kit.md
+../../Docs/reference/security/inbox-kit.md
+../../Docs/reference/security/invitations-kit.md
+../../Docs/reference/security/legal-holds.md
+../../Docs/reference/security/organizations-accounts-kit.md
+../../Docs/reference/security/organizations-kit.md
+../../Docs/reference/security/passkeys.md
+../../Docs/reference/security/people-kit.md
+../../Docs/reference/security/privacy-kit.md
+../../Docs/reference/security/provider-icon.md
+../../Docs/reference/security/role-type.md
+../../Docs/reference/security/roles-held-in.md
+../../Docs/reference/ui/activity-kit.md
+../../Docs/reference/ui/automations-kit.md
+../../Docs/reference/ui/clock-kit.md
+../../Docs/reference/ui/composer-kit.md
+../../Docs/reference/ui/conversations-kit.md
+../../Docs/reference/ui/feedback-kit.md
+../../Docs/reference/ui/inbox-kit.md
+../../Docs/reference/ui/incident-reports-kit.md
+../../Docs/reference/ui/knowledge-kit.md
+../../Docs/reference/ui/mail-kit.md
+../../Docs/reference/ui/mail-receiving-kit.md
+../../Docs/reference/ui/mail-receiving-push.md
+../../Docs/reference/ui/memberships-kit.md
+../../Docs/reference/ui/notifications-kit.md
+../../Docs/reference/ui/notifications-web-push.md
+../../Docs/reference/ui/offer-sales-kit.md
+../../Docs/reference/ui/prepaid-credits-kit.md
+../../Docs/reference/ui/qualifications-kit.md
+../../Docs/reference/ui/reports-kit.md
+../../Docs/reference/ui/shift-scheduling-kit.md
+../../Docs/reference/ui/shop-listing.md
+../../Docs/reference/ui/sms-kit.md
+../../Docs/reference/ui/webhooks-kit.md
+../../Docs/reference/workflow/inbox-kit.md
+../../Docs/reference/workflow/inbox-notifications-kit.md
+../../Docs/reference/workflow/lifecycle-from-a-kit.md
+../../Docs/reference/workflow/process-requests.md
+../../Docs/reference/workflow/processes-kit.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/agents.md:22
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/agents.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/agents.md:52
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/agents.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/agents.md:58
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/ask.md:30
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/ask.md:48
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/ask.md:50
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignment-allocations.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignment-allocations.md:44
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignment-allocations.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignment-allocations.md:52
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignment-requests.md:38
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignments.md:36
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignments.md:44
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignments.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignments.md:54
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignments.md:60
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/assignments.md:62
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/autonomy.md:40
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/autonomy.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/autonomy.md:61
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/autonomy.md:65
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/budgets.md:31
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/budgets.md:38
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/delegation.md:31
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/delegation.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/delegation.md:46
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/delegation.md:54
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/delegation.md:61
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/guards.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/guards.md:47
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/guide-decisions.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/guide-decisions.md:75
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/guide-decisions.md:91
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/guide-decisions.md:106
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/help.md:32
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/help.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/human-requests.md:42
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/human-requests.md:48
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/human-requests.md:64
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/human-requests.md:69
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/human-requests.md:74
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/inspector.md:26
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/inspector.md:36
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/inspector.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/inspector.md:47
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/management.md:29
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/management.md:41
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/management.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/management.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/management.md:62
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/people.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/people.md:47
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/people.md:57
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/people.md:61
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/privacy.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/privacy.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/privacy.md:47
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/privacy.md:51
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/privacy.md:59
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/processes.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/processes.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/processes.md:60
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/requests.md:46
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/requests.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/requests.md:60
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/roles.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/roles.md:53
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/skills.md:31
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/skills.md:46
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/skills.md:58
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/skills.md:85
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/task-log.md:50
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/task-log.md:59
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/task-log.md:63
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/task-log.md:69
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/teaching-screens.md:24
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/teaching-screens.md:35
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/teaching-screens.md:40
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/teaching.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/teaching.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/teaching.md:50
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/teaching.md:56
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/teaching.md:64
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/testing.md:33
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/testing.md:44
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/testing.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/testing.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/work-repositories.md:34
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/work-repositories.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/work-repositories.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/work-repositories.md:53
+# left untouched, does not parse as Osy#: ../../Docs/reference/entity/extension-members.md:40
+# left untouched, does not parse as Osy#: ../../Docs/reference/http/problem-reports-kit.md:56
+# left untouched, does not parse as Osy#: ../../Docs/reference/http/problem-reports-kit.md:73
+# left untouched, does not parse as Osy#: ../../Docs/reference/http/problem-reports-kit.md:79
+# left untouched, does not parse as Osy#: ../../Docs/reference/realtime/collaboration-kit.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/realtime/collaboration-kit.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/scheduling/class-bookings-kit.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/scheduling/class-bookings-kit.md:58
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:67
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:72
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:265
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:383
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:414
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:465
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:526
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/accounts-kit.md:543
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/declared-personal-data.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/declared-personal-data.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/declared-personal-data.md:42
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/except-via.md:40
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/except-via.md:184
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/except-via.md:288
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/guardianship-kit.md:41
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/guardianship-kit.md:50
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/identity-kit.md:36
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/identity-kit.md:144
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/identity-kit.md:153
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/invitations-kit.md:35
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/invitations-kit.md:56
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/legal-holds.md:34
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/legal-holds.md:41
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/legal-holds.md:44
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/organizations-accounts-kit.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/organizations-accounts-kit.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/organizations-kit.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/passkeys.md:32
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/people-kit.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/people-kit.md:261
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/people-kit.md:293
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/people-kit.md:408
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/privacy-kit.md:38
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/privacy-kit.md:51
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/privacy-kit.md:57
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/privacy-kit.md:70
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/provider-icon.md:77
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/role-type.md:36
+# left untouched, does not parse as Osy#: ../../Docs/reference/security/roles-held-in.md:102
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/activity-kit.md:28
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/activity-kit.md:34
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/activity-kit.md:36
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/activity-kit.md:38
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/activity-kit.md:42
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/automations-kit.md:34
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/automations-kit.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/automations-kit.md:47
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/automations-kit.md:53
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/automations-kit.md:61
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/automations-kit.md:68
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/clock-kit.md:38
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/clock-kit.md:40
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/clock-kit.md:47
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/composer-kit.md:48
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/composer-kit.md:50
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/composer-kit.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/composer-kit.md:70
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/composer-kit.md:187
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:63
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:65
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:68
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:295
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:393
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:48
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:53
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:63
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:66
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/inbox-kit.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/inbox-kit.md:183
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/incident-reports-kit.md:53
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/knowledge-kit.md:50
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/knowledge-kit.md:60
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/knowledge-kit.md:66
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/knowledge-kit.md:73
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/knowledge-kit.md:81
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/knowledge-kit.md:88
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:106
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-kit.md:133
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-kit.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-kit.md:51
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-kit.md:56
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-push.md:29
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-push.md:41
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/mail-receiving-push.md:53
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/memberships-kit.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-kit.md:46
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-kit.md:49
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-kit.md:61
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-kit.md:67
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-web-push.md:31
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-web-push.md:65
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-web-push.md:71
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/offer-sales-kit.md:52
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/prepaid-credits-kit.md:47
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/qualifications-kit.md:50
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/reports-kit.md:34
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/reports-kit.md:50
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/reports-kit.md:57
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/reports-kit.md:64
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/reports-kit.md:70
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/reports-kit.md:76
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/reports-kit.md:238
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/shift-scheduling-kit.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/shop-listing.md:36
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/shop-listing.md:46
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/sms-kit.md:35
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/sms-kit.md:37
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/sms-kit.md:42
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/sms-kit.md:99
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/webhooks-kit.md:43
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/webhooks-kit.md:63
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:65
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:72
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:79
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:86
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:89
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:92
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-notifications-kit.md:39
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/process-requests.md:24
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/process-requests.md:27
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/process-requests.md:48
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/process-requests.md:54
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/processes-kit.md:24
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/processes-kit.md:44
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/processes-kit.md:54
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/processes-kit.md:61
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/processes-kit.md:65
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/processes-kit.md:68
+# left untouched, does not parse as Osy#: README.md:17
+
+## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
+# ../../Apps/harbour/locales/ar.Osysharp.People.osy:517: RoleLabel
+# ../../Apps/harbour/locales/sv.Osysharp.People.osy:517: RoleLabel
+# ../../Docs/reference/security/identity-kit.md:11: IsAuthenticator
+# ../../Docs/reference/security/identity-kit.md:11: IsOfferedRole
+# ../../Docs/reference/security/identity-kit.md:11: OfferedRoles
+# ../../Docs/reference/security/identity-kit.md:11: RoleLabel
+# ../../Docs/reference/security/identity-kit.md:12: CurrentPrincipal
+# ../../Docs/reference/security/identity-kit.md:12: IsUnreachableAddress
+# ../../Docs/reference/security/identity-kit.md:12: LooksLikeEmail
+# ../../Docs/reference/security/identity-kit.md:12: NormalisedEmail
+# ../../Docs/reference/security/identity-kit.md:12: PersonName
+# ../../Docs/reference/security/roles-held-in.md:13: IsOfferedRole
+# ../../Docs/reference/security/roles-held-in.md:13: OfferedRoles
+
+## homes — name, kind, home, as; why; how many references name it
+CurrentPrincipal        function  -> Principal           static              # returns its type · 114 references in 41 files
+HeldThere               function  -> RoleChoice          static              # pinned · 2 references in 1 file
+IsAuthenticator         policy    -> RoleGrant           policy              # names it most · 396 references in 116 files
+IsOfferedRole           function  -> RoleChoice          static              # pinned · 7 references in 3 files
+IsUnreachableAddress    function  -> AccountAddress      static              # pinned · 3 references in 3 files
+LooksLikeEmail          function  -> AccountAddress      static              # pinned · 13 references in 10 files
+NormalisedEmail         function  -> AccountAddress      static              # pinned · 60 references in 41 files
+OfferedRoles            function  -> RoleChoice          static              # pinned · 10 references in 7 files
+PersonName              function  -> Principal           instance (p)        # first parameter · 9 references in 4 files
+RoleLabel               function  -> RoleChoice          static              # pinned · 11 references in 5 files
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+IdentitySource          enum      -> model/IdentitySource.osy # from model/Identity.osy
+Principal               entity    -> model/Principal.osy     # from model/Identity.osy
+RoleGrant               entity    -> model/RoleGrant.osy     # from model/Identity.osy
+MakesAccounts           policy    -> model/MakesAccounts.osy # from model/Identity.osy
+DeactivatesAccounts     policy    -> model/DeactivatesAccounts.osy # from model/Identity.osy
+KeepsApiKeys            policy    -> model/KeepsApiKeys.osy  # from model/Identity.osy
+ManagesPeople           policy    -> model/ManagesPeople.osy # from model/Identity.osy
+ReadsAccountActivityOf  policy    -> model/ReadsAccountActivityOf.osy # from model/Identity.osy
+GrantsRoles             policy    -> model/GrantsRoles.osy   # from model/Identity.osy
+RevokesRoles            policy    -> model/RevokesRoles.osy  # from model/Identity.osy
+RoleChoice              class     -> model/RoleChoice.osy    # from model/Identity.osy
+RoleMapping             enum      -> model/RoleMapping.osy   # from model/Identity.osy
+RoleScope               enum      -> model/RoleScope.osy     # from model/Identity.osy
+RolesSetup              class     -> model/RolesSetup.osy    # from model/Identity.osy
+RoleEvents              class     -> model/RoleEvents.osy    # from model/Identity.osy
+RoleOption              class     -> model/RoleOption.osy    # from model/Identity.osy
+
+## stays
+AccountAddress          class     # a class with behaviour stays its own type
+DeactivatesAccounts     policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+GrantsRoles             policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+IdentitySource          enum      # an enum keeps its name and place (it may type a stored field)
+KeepsApiKeys            policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+MakesAccounts           policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+ManagesPeople           policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+Principal               entity    # a type of its own
+ReadsAccountActivityOf  policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+RevokesRoles            policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+RoleChoice              class     # a class the plan gives members stays its own type
+RoleEvents              class     # a class with behaviour stays its own type
+RoleGrant               entity    # a type of its own
+RoleMapping             enum      # an enum keeps its name and place (it may type a stored field)
+RoleOption              class     # kept a type of its own: your `keep` line
+RoleScope               enum      # an enum keeps its name and place (it may type a stored field)
+RolesSetup              class     # its full name is a stored key — `Osysharp.Identity.RolesSetup.<Field>` keys the organization's policy rules and their exceptions — and no migration line renames one
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads, a caller passes null or it is [JudgedFor] a parameter, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+HeldThere
+
+## internal components — public, and drawn only by the package's own components: --apply writes `internal component` (a public component is the package's surface; draw it from an app, or name it in the package's docs, to keep it public)
+
+## pins
+pin HeldThere -> RoleChoice
+pin IsOfferedRole -> RoleChoice
+pin IsUnreachableAddress -> AccountAddress
+pin LooksLikeEmail -> AccountAddress
+pin NormalisedEmail -> AccountAddress
+pin OfferedRoles -> RoleChoice
+pin RoleLabel -> RoleChoice
+keep IsAuthenticator
+keep RoleChoice
+keep RoleOption
+
+## refused — your lines this run could not take; fix or remove each
+# keep IsAuthenticator: `IsAuthenticator` is a policy, and a policy the plan gives a home belongs there; pin another home instead (`pin IsAuthenticator -> <Type>`)
+# keep RoleChoice: `RoleChoice` is no declaration this plan moves
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+CurrentPrincipal        Principal.CurrentPrincipal           Principal.CurrentPrincipal           # needs a name: one word (candidate `Current`)
+HeldThere               RoleChoice.HeldThere                 RoleChoice.HeldThere
+IsAuthenticator         RoleGrant.IsAuthenticator            RoleGrant.IsAuthenticator
+IsOfferedRole           RoleChoice.IsOfferedRole             RoleChoice.IsOfferedRole
+IsUnreachableAddress    AccountAddress.IsUnreachableAddress  AccountAddress.IsUnreachableAddress
+LooksLikeEmail          AccountAddress.LooksLikeEmail        AccountAddress.LooksLikeEmail
+NormalisedEmail         AccountAddress.NormalisedEmail       AccountAddress.NormalisedEmail
+OfferedRoles            RoleChoice.OfferedRoles              RoleChoice.OfferedRoles
+PersonName              p.PersonName                         p.PersonName
+RoleLabel               RoleChoice.RoleLabel                 RoleChoice.RoleLabel                 # needs a name: the name of a field of its home (`Label`)
