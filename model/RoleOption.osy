@@ -1,0 +1,8 @@
+namespace Osysharp.Identity;
+
+/// One offered role, as a page holds it — what `RoleChoice.Offered` answers.
+public class RoleOption {
+  public role? Role = null;
+  public string Label = "";
+  public string Description = "";
+}

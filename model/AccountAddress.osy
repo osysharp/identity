@@ -1,0 +1,27 @@
+namespace Osysharp.Identity;
+
+/// An account's address as the kits store, compare and check it: trimmed and lower-case (`AccountAddress.Normalised`),
+/// loosely shaped like an address (`AccountAddress.LooksValid`), and never one under the reserved `.invalid` domain when
+/// it must reach a person (`AccountAddress.IsUnreachable`).
+public static class AccountAddress {
+  /// An address as it is stored and compared: trimmed and lower-case.
+  public static string Normalised(string email) {
+    return email.Trim().ToLower();
+  }
+
+  /// Is this an address no message can ever reach — one under the reserved `.invalid` domain (RFC 6761), which is how a
+  /// system account is given the address every account must have (`the-platform@osyrin.invalid`)? Such an account is not
+  /// a person: nothing is mailed to it, it is offered no verification, and it is not counted among people with an
+  /// address still to prove.
+  public static bool IsUnreachable(string email) {
+    return email.Trim().ToLower().EndsWith(".invalid");
+  }
+
+  /// Does this look like an address? Deliberately loose — the only real test of an address is a message it receives
+  /// (`Osysharp.UserAccounts`' verification). This catches the typing mistakes a form should catch at once.
+  public static bool LooksValid(string email) {
+    var e = email.Trim();
+    var at = e.IndexOf("@");
+    return at > 0 && at < e.Length - 3 && e.Substring(at + 1).Contains(".") && !e.Contains(" ");
+  }
+}

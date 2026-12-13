@@ -8,8 +8,8 @@
 # `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
 #
 # folder: the whole package
-# 27 declarations: 10 given a home (1 as instance members, 0 beside their type), 0 tied, 0 with no home, 17 stay.
-# names: 0 renamed, 2 need a name, 8 keep theirs.
+# 27 declarations: 9 given a home (1 as instance members, 0 beside their type), 0 tied, 0 with no home, 18 stay.
+# names: 7 renamed, 0 need a name, 2 keep theirs.
 
 ## dependents — 204 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
 ../../Apps/docket                             app
@@ -339,7 +339,7 @@ README.md
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/human-requests.md:48
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/human-requests.md:64
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/human-requests.md:69
-# left untouched, does not parse as Osy#: ../../Docs/reference/agent/human-requests.md:74
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/human-requests.md:75
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/inspector.md:26
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/inspector.md:36
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/inspector.md:43
@@ -348,7 +348,7 @@ README.md
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/management.md:41
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/management.md:43
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/management.md:55
-# left untouched, does not parse as Osy#: ../../Docs/reference/agent/management.md:62
+# left untouched, does not parse as Osy#: ../../Docs/reference/agent/management.md:63
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/people.md:39
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/people.md:47
 # left untouched, does not parse as Osy#: ../../Docs/reference/agent/people.md:57
@@ -459,8 +459,9 @@ README.md
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:63
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:65
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:68
-# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:295
-# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:393
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:100
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:302
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:400
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:45
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:48
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:53
@@ -495,7 +496,7 @@ README.md
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-web-push.md:31
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-web-push.md:65
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/notifications-web-push.md:71
-# left untouched, does not parse as Osy#: ../../Docs/reference/ui/offer-sales-kit.md:52
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/offer-sales-kit.md:53
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/prepaid-credits-kit.md:47
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/qualifications-kit.md:50
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/reports-kit.md:34
@@ -506,6 +507,8 @@ README.md
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/reports-kit.md:76
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/reports-kit.md:238
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/shift-scheduling-kit.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/shift-scheduling-kit.md:76
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/shift-scheduling-kit.md:80
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/shop-listing.md:36
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/shop-listing.md:46
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/sms-kit.md:35
@@ -515,11 +518,14 @@ README.md
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/webhooks-kit.md:43
 # left untouched, does not parse as Osy#: ../../Docs/reference/ui/webhooks-kit.md:63
 # left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:65
-# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:72
-# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:79
-# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:86
-# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:89
-# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:92
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:71
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:74
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:81
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:85
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:91
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:94
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:101
+# left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-kit.md:104
 # left untouched, does not parse as Osy#: ../../Docs/reference/workflow/inbox-notifications-kit.md:39
 # left untouched, does not parse as Osy#: ../../Docs/reference/workflow/process-requests.md:24
 # left untouched, does not parse as Osy#: ../../Docs/reference/workflow/process-requests.md:27
@@ -536,7 +542,6 @@ README.md
 ## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
 # ../../Apps/harbour/locales/ar.Osysharp.People.osy:517: RoleLabel
 # ../../Apps/harbour/locales/sv.Osysharp.People.osy:517: RoleLabel
-# ../../Docs/reference/security/identity-kit.md:11: IsAuthenticator
 # ../../Docs/reference/security/identity-kit.md:11: IsOfferedRole
 # ../../Docs/reference/security/identity-kit.md:11: OfferedRoles
 # ../../Docs/reference/security/identity-kit.md:11: RoleLabel
@@ -549,21 +554,19 @@ README.md
 # ../../Docs/reference/security/roles-held-in.md:13: OfferedRoles
 
 ## homes — name, kind, home, as; why; how many references name it
-CurrentPrincipal        function  -> Principal           static              # returns its type · 114 references in 41 files
+CurrentPrincipal        function  -> Principal           static              # returns its type · 114 references in 43 files
 HeldThere               function  -> RoleChoice          static              # pinned · 2 references in 1 file
-IsAuthenticator         policy    -> RoleGrant           policy              # names it most · 396 references in 116 files
 IsOfferedRole           function  -> RoleChoice          static              # pinned · 7 references in 3 files
 IsUnreachableAddress    function  -> AccountAddress      static              # pinned · 3 references in 3 files
-LooksLikeEmail          function  -> AccountAddress      static              # pinned · 13 references in 10 files
-NormalisedEmail         function  -> AccountAddress      static              # pinned · 60 references in 41 files
-OfferedRoles            function  -> RoleChoice          static              # pinned · 10 references in 7 files
+LooksLikeEmail          function  -> AccountAddress      static              # pinned · 13 references in 12 files
+NormalisedEmail         function  -> AccountAddress      static              # pinned · 60 references in 43 files
+OfferedRoles            function  -> RoleChoice          static              # pinned · 10 references in 8 files
 PersonName              function  -> Principal           instance (p)        # first parameter · 9 references in 4 files
 RoleLabel               function  -> RoleChoice          static              # pinned · 11 references in 5 files
 
 ## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
 IdentitySource          enum      -> model/IdentitySource.osy # from model/Identity.osy
 Principal               entity    -> model/Principal.osy     # from model/Identity.osy
-RoleGrant               entity    -> model/RoleGrant.osy     # from model/Identity.osy
 MakesAccounts           policy    -> model/MakesAccounts.osy # from model/Identity.osy
 DeactivatesAccounts     policy    -> model/DeactivatesAccounts.osy # from model/Identity.osy
 KeepsApiKeys            policy    -> model/KeepsApiKeys.osy  # from model/Identity.osy
@@ -583,6 +586,7 @@ AccountAddress          class     # a class with behaviour stays its own type
 DeactivatesAccounts     policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
 GrantsRoles             policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
 IdentitySource          enum      # an enum keeps its name and place (it may type a stored field)
+IsAuthenticator         policy    # already a member
 KeepsApiKeys            policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
 MakesAccounts           policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
 ManagesPeople           policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
@@ -616,22 +620,16 @@ pin LooksLikeEmail -> AccountAddress
 pin NormalisedEmail -> AccountAddress
 pin OfferedRoles -> RoleChoice
 pin RoleLabel -> RoleChoice
-keep IsAuthenticator
-keep RoleChoice
 keep RoleOption
-
-## refused — your lines this run could not take; fix or remove each
-# keep IsAuthenticator: `IsAuthenticator` is a policy, and a policy the plan gives a home belongs there; pin another home instead (`pin IsAuthenticator -> <Type>`)
-# keep RoleChoice: `RoleChoice` is no declaration this plan moves
+internal HeldThere
 
 ## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
-CurrentPrincipal        Principal.CurrentPrincipal           Principal.CurrentPrincipal           # needs a name: one word (candidate `Current`)
+CurrentPrincipal        Principal.CurrentPrincipal           Principal.Current                    # needs a name: one word (candidate `Current`); yours
 HeldThere               RoleChoice.HeldThere                 RoleChoice.HeldThere
-IsAuthenticator         RoleGrant.IsAuthenticator            RoleGrant.IsAuthenticator
-IsOfferedRole           RoleChoice.IsOfferedRole             RoleChoice.IsOfferedRole
-IsUnreachableAddress    AccountAddress.IsUnreachableAddress  AccountAddress.IsUnreachableAddress
-LooksLikeEmail          AccountAddress.LooksLikeEmail        AccountAddress.LooksLikeEmail
-NormalisedEmail         AccountAddress.NormalisedEmail       AccountAddress.NormalisedEmail
-OfferedRoles            RoleChoice.OfferedRoles              RoleChoice.OfferedRoles
+IsOfferedRole           RoleChoice.IsOfferedRole             RoleChoice.IsOffered                 # yours
+IsUnreachableAddress    AccountAddress.IsUnreachableAddress  AccountAddress.IsUnreachable         # yours
+LooksLikeEmail          AccountAddress.LooksLikeEmail        AccountAddress.LooksValid            # yours
+NormalisedEmail         AccountAddress.NormalisedEmail       AccountAddress.Normalised            # yours
+OfferedRoles            RoleChoice.OfferedRoles              RoleChoice.Offered                   # yours
 PersonName              p.PersonName                         p.PersonName
-RoleLabel               RoleChoice.RoleLabel                 RoleChoice.RoleLabel                 # needs a name: the name of a field of its home (`Label`)
+RoleLabel               RoleChoice.RoleLabel                 RoleChoice.LabelOf                   # needs a name: the name of a field of its home (`Label`); yours

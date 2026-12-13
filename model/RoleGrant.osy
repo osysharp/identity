@@ -1,0 +1,47 @@
+namespace Osysharp.Identity;
+
+/// A role a person holds — a member of the APP's `[Role]` enum, which this package never sees (`role` is the app's enum,
+/// bound when the package is compiled into the app).
+///
+/// ⚑ THE APP'S TO ADMINISTER, so it is `Extensible`: who may grant a role is the app's decision, stated beside its roles
+///   — `partial entity RoleGrant { security { allow read, create, delete when IsAdmin; } }`. The package grants the one
+///   thing it needs: the sign-in flow gives a new account the role the app chose for it.
+///
+/// ⚑ UNSCOPED. A role here holds everywhere in the app. A role held within one organisation is a different row with a
+///   different meaning, and `Osysharp.Organizations` keeps it in its own membership table — never as a nullable column
+///   here, which every existing `RoleGrant.Any(…)` policy would silently read as app-wide.
+///
+/// ⚑ ONE ROW PER PERSON AND ROLE. Two promotions of one person made at the same moment each looked, found no grant, and
+///   wrote one — two identical rows. The unique index makes the second impossible whatever the code above it checked:
+///   the later commit is refused with "They already hold that role.", which a grant path that may race (the UserManagement kit's
+///   `AccessChange`) takes as "already done".
+[Authority(Extensible)]
+[Unique(Member, Role, "They already hold that role.")]
+[RoleGrant]
+public entity RoleGrant {
+  [Required] Principal Member;
+  [Required] role Role;
+
+  /// The sign-in flow: an `[AuthMethod]` the app wires into `app.AuthBootstrap`, running as the ephemeral principal that
+  /// bears the app's `Authenticator` role — the ONLY caller that may read a credential, make an account or grant a role.
+  /// A real account granted `Authenticator` (an operator's service account) satisfies it too.
+  ///
+  /// ⛔ NOT `IsAuthenticated`, which is every signed-in person. Mistaking one for the other either shows every hash to
+  ///    everyone or locks everyone out.
+  public policy IsAuthenticator => RoleGrant.Any(g => g.Member == user && g.Role == role.Authenticator);
+
+  security {
+    // Each person sees their own roles (a page asks before it offers something) and nobody else's. What a role unlocks
+    // is answered by the platform from the caller's own role names, never by anybody reading the table.
+    // ⚑ THE SIGN-IN FLOW READS THEM TOO, to decide what a sign-in must ask for — an app says "every admin uses a code"
+    //   (Osysharp.UserAccounts' `SecondFactorPolicy`) and the flow has to know who is an admin. That flow already reads the
+    //   hash, makes accounts and grants roles, so reading which roles an account holds gives it nothing it lacked.
+    allow read when IsAuthenticated || RoleGrant.IsAuthenticator where Member == user;
+    allow read when RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator;
+    // A kit's run that gives the roles a person decided on (an invitation's, a manager's recorded change)…
+    allow read, create when GrantsRoles;
+    // …and one that takes them away (a manager's recorded change) — asked apart, so a run that only gives holds no delete.
+    allow read, delete when RevokesRoles;
+  }
+}

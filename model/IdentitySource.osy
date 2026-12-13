@@ -1,0 +1,9 @@
+namespace Osysharp.Identity;
+
+// ⚠ Appended, never inserted: an enum is stored by position.
+/// Where an account comes from — made here (a password, a code), or provided by the organisation's identity provider
+/// (single sign-on, whose key for the account is `ExternalId`).
+public enum IdentitySource {
+  [Label("This app")] Local,
+  [Label("Identity provider")] Idp,
+}

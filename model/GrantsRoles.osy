@@ -1,0 +1,6 @@
+namespace Osysharp.Identity;
+
+/// Who gives the app's roles besides the sign-in flow and the app's own grant: nobody, until the app says so — or a kit
+/// that uses this one, for its own actor alone (`policy GrantsRoles += user == Actor.Of<InvitationRun>();`). It reads and
+/// makes role grants; taking one away is `RevokesRoles`.
+[Extensible] virtual policy GrantsRoles => false;

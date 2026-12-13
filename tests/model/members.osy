@@ -24,11 +24,11 @@ entity Member : Principal {
   Principal? Sponsor;
   security {
     // Its own grants, inside the contract's floor: the sign-in flow reads and makes members; members see each other.
-    allow read when IsAuthenticated || IsAuthenticator;
-    allow create when IsAuthenticator;
-    allow update when IsAuthenticated || IsAuthenticator where Id == user.Id;
-    allow update when IsAuthenticator;
-    deny read PinHash when !IsAuthenticator;
+    allow read when IsAuthenticated || RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator;
+    allow update when IsAuthenticated || RoleGrant.IsAuthenticator where Id == user.Id;
+    allow update when RoleGrant.IsAuthenticator;
+    deny read PinHash when !RoleGrant.IsAuthenticator;
   }
 }
 
@@ -51,8 +51,8 @@ string SignInWithPin(string number, string pin) {
 /// Join the club: a member row and the Member role.
 [AuthMethod]
 string Join(string email, string number, string pin) {
-  if (!LooksLikeEmail(email)) { throw new ValidationException("That does not look like an email address."); }
-  var m = new Member { Email = NormalisedEmail(email), Number = number.Trim(), PinHash = Security.HashPassword(pin),
+  if (!AccountAddress.LooksValid(email)) { throw new ValidationException("That does not look like an email address."); }
+  var m = new Member { Email = AccountAddress.Normalised(email), Number = number.Trim(), PinHash = Security.HashPassword(pin),
                        DisplayName = number.Trim() };
   new RoleGrant { Member = m, Role = ClubRole.Member };
   return Security.IssueJwt(m.Id, m.Email);

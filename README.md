@@ -15,7 +15,7 @@ It has **no password and no pages**. [Osysharp.UserAccounts](https://osyrin.com/
 
 ```osy
 // app.osy
-use Osysharp.Identity@0;
+use Osysharp.Identity@1;
 ```
 
 ```osy
@@ -64,7 +64,7 @@ app.Roles = new RolesSetup { Offered = [
 ] };
 ```
 
-`OfferedRoles(RoleScope.App)` and `IsOfferedRole(r, RoleScope.Organization)` answer for one place; the kits that give
+`RoleChoice.Offered(RoleScope.App)` and `RoleChoice.IsOffered(r, RoleScope.Organization)` answer for one place; the kits that give
 roles offer and give each only where it may be held.
 
 ## Your own way in
@@ -74,11 +74,11 @@ entity Member : Principal {
   [Required, Unique, MaxLength(20)] string Number;
   [MaxLength(200)] string PinHash;
   security {
-    allow read when IsAuthenticated || IsAuthenticator;
-    allow create when IsAuthenticator;
-    allow update when IsAuthenticated || IsAuthenticator where Id == user.Id;
-    allow update when IsAuthenticator;
-    deny read PinHash when !IsAuthenticator;
+    allow read when IsAuthenticated || RoleGrant.IsAuthenticator;
+    allow create when RoleGrant.IsAuthenticator;
+    allow update when IsAuthenticated || RoleGrant.IsAuthenticator where Id == user.Id;
+    allow update when RoleGrant.IsAuthenticator;
+    deny read PinHash when !RoleGrant.IsAuthenticator;
   }
 }
 
@@ -94,9 +94,9 @@ string SignInWithPin(string number, string pin) {
 app.AuthBootstrap = new AuthBootstrap { Role = AppRole.Authenticator, Login = SignInWithPin };
 ```
 
-Helpers: `NormalisedEmail(email)` (trimmed, lower-case — how addresses are stored and compared), `LooksLikeEmail(email)`,
-`CurrentPrincipal()`, `PersonName(p)` (how a person is named to others — their name, else their address, else `""`
-for a system account, so a caller says "someone" rather than leave a blank) and `IsUnreachableAddress(email)` (an
+Helpers: `AccountAddress.Normalised(email)` (trimmed, lower-case — how addresses are stored and compared), `AccountAddress.LooksValid(email)`,
+`Principal.Current()`, `p.PersonName()` (how a person is named to others — their name, else their address, else `""`
+for a system account, so a caller says "someone" rather than leave a blank) and `AccountAddress.IsUnreachable(email)` (an
 address under the reserved `.invalid` domain: a system account, which is mailed nothing and has no address to prove).
 
 ## Building your own on top of it

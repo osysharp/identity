@@ -4,5 +4,5 @@
 app IdentityKitTests {
   model "model/**/*.osy";
   tests "**/*.test.osy";
-  use Osysharp.Identity@0;
+  use Osysharp.Identity@1;
 }

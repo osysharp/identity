@@ -1,0 +1,5 @@
+namespace Osysharp.Identity;
+
+/// Who puts an API key's hash on an account and takes it off besides the sign-in flow: nobody, until the app says so —
+/// or a kit that uses this one, for its own actor alone. It reads and writes the key slots and no other column.
+[Extensible] virtual policy KeepsApiKeys => false;

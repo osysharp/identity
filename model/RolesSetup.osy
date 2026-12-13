@@ -1,0 +1,17 @@
+namespace Osysharp.Identity;
+
+/// The roles the app hands out through its pages, in the order to offer them — `app.Roles = new RolesSetup { … }`:
+///
+///     app.Roles = new RolesSetup { Offered = [
+///       new RoleChoice { Role = AppRole.Agent, Label = "Agent", Description = "Works tickets." },
+///       new RoleChoice { Role = AppRole.Admin, Label = "Admin", Description = "Runs the desk." },
+///     ] };
+///
+/// ⚑ A ROLE NOT LISTED IS NEVER OFFERED — `Authenticator` (the sign-in flow's own) and any role an app keeps for its
+///   integrations stay out of every page that grants one; the kits that grant roles refuse one that is not here.
+[AppSetting("Roles")]
+public class RolesSetup {
+  public List<RoleChoice> Offered = [];
+  /// What the app does when somebody is given an app role, or loses one — `Events = new MyRoles()`. Default: nothing.
+  public RoleEvents Events = new RoleEvents();
+}

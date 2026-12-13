@@ -1,0 +1,17 @@
+namespace Osysharp.Identity;
+
+/// Told when a person is given an app role or loses one, by whichever kit made the change — the user manager
+/// (`Osysharp.UserManagement`), an accepted invitation (`Osysharp.Invitations`), or a sign-up's `SignupRole`/`FirstAccountRole`
+/// (`Osysharp.UserAccounts`). Derive and override; it runs inside the
+/// change's own write (the run that applied it, as the system), so what it writes lands or fails with the grant:
+///
+///     public class DeskRoles : RoleEvents {
+///       public override void Granted(Principal person, role r) { JoinTheDesk(person); }   // the app picks the queues
+///     }
+///     app.Roles = new RolesSetup { Offered = [ … ], Events = new DeskRoles() };
+///
+/// Told once per change that took effect: giving a role somebody already holds tells nothing.
+public class RoleEvents {
+  public virtual void Granted(Principal person, role r) { }
+  public virtual void Revoked(Principal person, role r) { }
+}

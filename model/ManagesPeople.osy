@@ -1,0 +1,6 @@
+namespace Osysharp.Identity;
+
+/// Who looks after the app's people — reads when every account last signed in, whether it proved its address and when
+/// its keys were last used: nobody, until the app says so. `Osysharp.UserManagement` asks the app the same question, so
+/// an app that defines it once (`policy ManagesPeople => IsAdmin;`) answers both.
+virtual policy ManagesPeople => false;

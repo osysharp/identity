@@ -1,0 +1,6 @@
+namespace Osysharp.Identity;
+
+/// Who switches an account off and on besides the sign-in flow: nobody, until the app says so — or a kit that uses this
+/// one, for its own actor alone (`policy DeactivatesAccounts += user == Actor.Of<AccessChanger>();`). It writes
+/// `IsActive` and no other column.
+[Extensible] virtual policy DeactivatesAccounts => false;

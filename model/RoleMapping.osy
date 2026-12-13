@@ -1,0 +1,11 @@
+namespace Osysharp.Identity;
+
+/// How the organisation's Admin may map people to an offered role — `RoleChoice.Mapping`. An unmarked role is `Protected`.
+public enum RoleMapping {
+  /// Mapped only with care: the default.
+  Protected,
+  /// May be mapped to a whole group of the organisation's people.
+  Broad,
+  /// Never mapped: an owner-like role the app gives only itself.
+  Never
+}

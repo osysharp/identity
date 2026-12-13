@@ -1,0 +1,11 @@
+namespace Osysharp.Identity;
+
+/// Where an offered role may be held — `RoleChoice.HeldIn`.
+public enum RoleScope {
+  /// Either — across the app, or inside an organisation.
+  Anywhere,
+  /// Across the app: a `RoleGrant`.
+  App,
+  /// Only inside an organisation: the role a membership holds there.
+  Organization
+}

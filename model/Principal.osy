@@ -1,0 +1,117 @@
+namespace Osysharp.Identity;
+
+/// Someone who signs in. The base of every kind of account: `Osysharp.UserAccounts`' `User` derives from it, and so may an
+/// app's own type (`entity Member : Principal { … }`) when it signs people in some other way. `user` in a security rule
+/// is a `Principal`, and `user is User` / `user is Member` tells the kinds apart.
+///
+/// ⚑ NEVER CREATED DIRECTLY. It is the base a kind of account derives from — the platform refuses `abstract entity`, so
+///   this is a convention the kits keep, not a rule the compiler enforces.
+///
+/// ⚑ THE ADDRESS IS STORED NORMALISED — trimmed and lower-case (`AccountAddress.Normalised`) — so `Ada@x.se ` and `ada@x.se` are
+///   one account, and `[Unique]` means what it says. Every kit writes it through that function; so should an app.
+// One address, one account, across EVERY kind of account — that is the point of the base, so the compiler's note that
+// `[Unique]` spans the hierarchy is the design, not a surprise, and is not repeated in every app that uses this.
+[SuppressWarning("UNIQUE_SPANS_HIERARCHY")]
+[Principal]
+public entity Principal {
+  [CreatedAt] DateTime? CreatedAt;
+  /// The address that signs in and that mail goes to. Unique across every kind of account — they share one table.
+  [Required, Unique("That address already has an account."), MaxLength(255)] string Email;
+  /// What other people see — a name, not an address.
+  [MaxLength(200)] string DisplayName = "";
+  /// An account that is not active cannot sign in. It is kept, not deleted: work it did still names it.
+  bool IsActive = true;
+  /// The identity provider's own id for this person, for an account it provides.
+  [MaxLength(255)] string? ExternalId;
+  IdentitySource Source = IdentitySource.Local;
+  /// When a message sent to `Email` was received and acted on — null until then. Changing the address clears it.
+  DateTime? EmailVerifiedAt;
+  DateTime? LastLoginAt;
+  /// The hash of this account's API key — how a caller that is a program rather than a person (a service, an agent)
+  /// authenticates. Minted with `osy user apikey generate`; the key itself is shown once and kept nowhere. Null: no key.
+  [MaxLength(255)] string? ApiKeyHash;
+  /// A second key's hash, so a key can be replaced without a moment when neither works.
+  [MaxLength(255)] string? ApiKeyHash2;
+  /// When the key in `ApiKeyHash` was last used — written by the platform as a request presents it (to the minute).
+  DateTime? ApiKeyUsedAt;
+  /// When the key in `ApiKeyHash2` was last used.
+  DateTime? ApiKey2UsedAt;
+  /// HOW the session that minted the key in `ApiKeyHash` was made, as the platform recorded it at the mint: the provider type and
+  /// hosted domain its ticket carried, bound to that key alone. Null for a key minted after a password (or by a run). Written by
+  /// the platform only; Admin's tool server asks it of a person an organisation's "Sign-in only through the provider" binds.
+  [MaxLength(400)] string? ApiKeyMintedWith;
+  /// The same, for the key in `ApiKeyHash2`.
+  [MaxLength(400)] string? ApiKey2MintedWith;
+
+  // ⚠ This is a package's entity, so its block is the FLOOR every app — and every type derived from it — may only
+  //   tighten (SECURITY-INVARIANT(a-package-floor-covers-its-subtypes)). One rule per kind of caller: `when` is who,
+  //   `where` is which rows, and the floor is derived exactly per kind of caller.
+  security {
+    // Everyone signed in sees who else is here — a team's directory, which is what a business app needs to assign work:
+    // a name and an address. When somebody last signed in, proved their address or used their keys is not the
+    // directory's (the `deny read` at the end of this block).
+    // An app whose people must not see each other narrows it — here or on the type its accounts ARE; a deny an app
+    // states on a base binds every type derived from it (SECURITY-INVARIANT(a-base-types-deny-covers-its-subtypes)):
+    //   `partial entity Principal { security { deny read when !IsLead where Id != user.Id; } }`
+    allow read when IsAuthenticated || RoleGrant.IsAuthenticator;
+    // Accounts are made by the sign-in flow (sign-up), by an operator (`osy user add`) and by a kit's run that makes one
+    // for a newcomer (an invitation's — `MakesAccounts`), never by app code running as someone.
+    allow create when RoleGrant.IsAuthenticator || MakesAccounts;
+    // A person edits their own account; the sign-in flow edits any.
+    allow update when IsAuthenticated || RoleGrant.IsAuthenticator where Id == user.Id;
+    allow update when RoleGrant.IsAuthenticator;
+    // A kit's run that switches an account off or on (the user manager's audited change) writes that and nothing else;
+    // one that puts an API key on an account or takes it off, the key slots alone (`DeactivatesAccounts`, `KeepsApiKeys`).
+    allow update IsActive when DeactivatesAccounts;
+    allow update ApiKeyHash, ApiKeyHash2, ApiKeyUsedAt, ApiKey2UsedAt when KeepsApiKeys;
+    // …but not what the account's trust rests on. The address that signs in changes only through a verified change;
+    // whether it was proven, where the account comes from, whether it may sign in, and when it last did, are the
+    // sign-in flow's to write.
+    deny update Email when !RoleGrant.IsAuthenticator;
+    deny update EmailVerifiedAt when !RoleGrant.IsAuthenticator;
+    deny update Source when !RoleGrant.IsAuthenticator;
+    deny update ExternalId when !RoleGrant.IsAuthenticator;
+    deny update IsActive when !RoleGrant.IsAuthenticator && !DeactivatesAccounts;
+    deny update LastLoginAt when !RoleGrant.IsAuthenticator;
+    // An API key's hash is a credential: nobody but the sign-in flow reads it (else it rides `Session.CurrentUser` to a
+    // browser), and nobody signed in writes it — the platform mints and revokes keys outside the app's rules.
+    deny read ApiKeyHash when !RoleGrant.IsAuthenticator && !KeepsApiKeys;
+    deny read ApiKeyHash2 when !RoleGrant.IsAuthenticator && !KeepsApiKeys;
+    deny update ApiKeyHash when !RoleGrant.IsAuthenticator && !KeepsApiKeys;
+    deny update ApiKeyHash2 when !RoleGrant.IsAuthenticator && !KeepsApiKeys;
+    deny update ApiKeyUsedAt when !RoleGrant.IsAuthenticator && !KeepsApiKeys;
+    deny update ApiKey2UsedAt when !RoleGrant.IsAuthenticator && !KeepsApiKeys;
+    // How a key was minted is the platform's record: nobody signed in writes it, a kit's key run included (a key it puts in a
+    // slot never inherits it: the record is bound to the key it was made for). SECURITY-INVARIANT(a-bound-persons-own-key-needs-the-providers-mint).
+    deny update ApiKeyMintedWith when !RoleGrant.IsAuthenticator;
+    deny update ApiKey2MintedWith when !RoleGrant.IsAuthenticator;
+    // …and nobody signed in reads it, the holder included: it names a provider, a hosted domain and how each person's key was
+    // made — the platform reads it beside the hash, as the sign-in flow (OP-IdP1d-7).
+    deny read ApiKeyMintedWith when !RoleGrant.IsAuthenticator;
+    deny read ApiKey2MintedWith when !RoleGrant.IsAuthenticator;
+    // SECURITY-INVARIANT(identity-account-activity-is-not-the-directorys): the directory above is a name and an address. When
+    // an account last signed in, whether it proved its address and when its keys were last used are read by the account
+    // itself, the sign-in flow, a kit's run that keeps its keys or switches it off, whoever looks after the app's people
+    // (`ManagesPeople`, the user manager's own question), and whoever the app names for that one account
+    // (`ReadsAccountActivityOf`) — every other caller reads null. The `when` is the kind of caller, the
+    // `where` the row. Guarded by tests/identity.test.osy (`a_colleague_reads_no_account_activity_but_the_directory`).
+    deny read EmailVerifiedAt, LastLoginAt, ApiKeyUsedAt, ApiKey2UsedAt
+      when !RoleGrant.IsAuthenticator && !KeepsApiKeys && !DeactivatesAccounts && !ManagesPeople
+      where Id != user.Id && !ReadsAccountActivityOf(Id);
+  }
+
+  /// How a person is named to OTHER people — "invited by …", "… invited you to …": their `DisplayName`, else their
+  /// address (an account made without a name, such as an operator's from `osy user add`, has only that). "" when there is
+  /// neither a name nor an address a person could write to (a system account — see `AccountAddress.IsUnreachable`): the caller
+  /// then says "someone" in its own words, rather than printing a blank where a name belongs.
+  /// ONE expression on purpose: a page may then call it in its render, where it runs on the client (a body of several
+  /// statements could only run on the server).
+  public string PersonName() {
+    return this.DisplayName.Trim() != "" ? this.DisplayName.Trim() : (AccountAddress.IsUnreachable(this.Email) ? "" : this.Email);
+  }
+
+  /// The signed-in person, or null for a visitor.
+  public static Principal? Current() {
+    return Session.CurrentUser;
+  }
+}

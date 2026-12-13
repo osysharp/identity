@@ -1,0 +1,9 @@
+namespace Osysharp.Identity;
+
+/// Who reads ONE account's activity (when it last signed in, whether it proved its address, when its keys were last
+/// used) besides the account itself and the callers above: nobody, until the app says so for the accounts it means —
+/// the person who answers for a program's account, a lead for their own team's:
+///   `policy ReadsAccountActivityOf(Guid account) => Integration.Any(i => i.Id == account && i.Owner == user);`
+/// It opens those four columns of that account, and nothing else of it. It is asked per account, so its answer is a
+/// condition on `account` (and `user`); `=> true` shows everybody's activity to everybody who may read the account.
+virtual policy ReadsAccountActivityOf(Guid account) => false;

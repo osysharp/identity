@@ -1,0 +1,57 @@
+namespace Osysharp.Identity;
+
+/// One of the app's roles as a person reads it — what a page that hands roles out (an invitation, the user manager)
+/// offers, and how it names a role somebody holds.
+public class RoleChoice {
+  public role? Role = null;
+  /// Its name for people — "Agent".
+  public string Label = "";
+  /// What holding it means, in a line — "Works tickets: replies, notes, assigns."
+  public string Description = "";
+  /// Where it may be held: across the app (a `RoleGrant`), only inside an organisation (an `Osysharp.Organizations`
+  /// membership's role), or either — the default. A role held only inside an organisation — "Owner" of a team — is
+  /// never offered, nor granted by the kits, as an app-wide role, and the reverse.
+  public RoleScope HeldIn = RoleScope.Anywhere;
+  /// Whether a page may hand it out. `false` lists a role only so a page can NAME it where somebody holds it — "Platform
+  /// admin" on a person an operator's tooling made one — while no page offers it, and the kits that grant roles refuse
+  /// to grant or take it (it is not in `Offered`, and `IsOffered` answers false).
+  public bool Grantable = true;
+  /// How the organisation's Admin may hand the role to its people (ORGPOL OP-6c): `Protected` (the default) is mapped only
+  /// one by one, `Broad` may be mapped to a whole group, and `Never` is an owner-like role no mapping ever gives. Each build
+  /// reports it to Admin with the role.
+  public RoleMapping Mapping = RoleMapping.Protected;
+
+  /// The roles the app offers, in its order — a COPY a page may hold (the setting itself stays on the server: a setting may
+  /// hold credentials, so no part of one is ever handed to a browser as it is). `where` narrows it to the roles that may be
+  /// held there: `RoleScope.App` for an app-wide grant, `RoleScope.Organization` for a role inside an organisation; the
+  /// default, `Anywhere`, lists every offered role.
+  [AllowAnonymous]
+  public static List<RoleOption> Offered(RoleScope where = RoleScope.Anywhere) {
+    List<RoleOption> all = [];
+    foreach (var c in App.Setting<RolesSetup>().Offered) {
+      if (c.Grantable && HeldThere(c.HeldIn, where)) { all.Add(new RoleOption { Role = c.Role, Label = c.Label, Description = c.Description }); }
+    }
+    return all;
+  }
+
+  /// May a role offered as `heldIn` be held `where`?
+  internal static bool HeldThere(RoleScope heldIn, RoleScope where) {
+    return where == RoleScope.Anywhere || heldIn == RoleScope.Anywhere || heldIn == where;
+  }
+
+  /// Is `r` one the app offers through its pages — and, given `where`, offered to be held there? A role listed with
+  /// `Grantable = false` is not: it is named, never handed out.
+  public static bool IsOffered(role r, RoleScope where = RoleScope.Anywhere) {
+    foreach (var c in App.Setting<RolesSetup>().Offered) {
+      if (c.Grantable && c.Role != null && c.Role.Value == r && HeldThere(c.HeldIn, where)) { return true; }
+    }
+    return false;
+  }
+
+  /// A role's name for people — its `RoleChoice.Label` (a role listed `Grantable = false` included), or "" when the app does not
+  /// list it.
+  public static string LabelOf(role r) {
+    foreach (var c in App.Setting<RolesSetup>().Offered) { if (c.Role != null && c.Role.Value == r) { return c.Label; } }
+    return "";
+  }
+}

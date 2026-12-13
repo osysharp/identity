@@ -174,7 +174,7 @@ void a_rule_over_the_apps_own_role_reads_the_contracts_grants() {
 /// sign-in flow's role.
 [Test(Club)]
 void a_page_offers_the_roles_the_club_lists_in_its_order() {
-  var offered = OfferedRoles();
+  var offered = RoleChoice.Offered();
   Assert.Equal(["Member", "Steward"], offered.Select(o => o.Label).ToList());
   Assert.Equal(ClubRole.Steward, offered[1].Role);
   Assert.Equal("Keeps the hall and posts the notices.", offered[1].Description);

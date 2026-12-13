@@ -1,0 +1,6 @@
+namespace Osysharp.Identity;
+
+/// Who takes the app's roles away besides the app's own code: nobody, until the app says so — or a kit that uses this
+/// one, for its own actor alone (`policy RevokesRoles += user == Actor.Of<AccessChanger>();`). It reads and deletes role
+/// grants, and makes none.
+[Extensible] virtual policy RevokesRoles => false;

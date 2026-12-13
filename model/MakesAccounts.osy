@@ -1,0 +1,6 @@
+namespace Osysharp.Identity;
+
+/// Who makes an account besides the sign-in flow: nobody, until the app says so — or a kit that uses this one, for its
+/// own actor alone (`policy Osysharp.Identity.MakesAccounts += user == Actor.Of<InvitationRun>();` — an invitation's
+/// newcomer). A kind of account derived from `Principal` in another kit asks its own question of the same name too.
+[Extensible] virtual policy MakesAccounts => false;
